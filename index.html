@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resolución de algoritmos matemáticos</title>
+<style>
+/* ===== Variables de diseño (paleta clara; turquesa original #00758d) ===== */
+:root{
+  --teal:#00758d; --teal-dark:#005a6d; --teal-soft:#e6f4f7;
+  --ink:#2b2f36; --muted:#5b6470; --line:#cfd8dd; --bg:#f4f8fa; --card:#ffffff;
+  --ok:#14724a; --ok-bg:#e5f6ed; --bad:#a32020; --bad-bg:#fdeaea; --warn-bg:#fff4d6; --warn:#7a5200;
+  --accent:#e2543b;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Trebuchet MS","Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5;font-size:17px}
+.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 110px}
+
+/* ===== Encabezado y datos del alumno ===== */
+.hero{background:linear-gradient(135deg,var(--teal),#2aa3b8);color:#fff;border-radius:16px;padding:18px 24px;margin-bottom:16px;box-shadow:0 4px 14px rgba(0,117,141,.25)}
+.hero h1{margin:0;font-size:clamp(1.3rem,3.2vw,1.9rem);letter-spacing:.2px}
+.student{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:6px;justify-content:flex-start}
+.student label{display:block;font-weight:700;font-size:.85rem;color:var(--teal-dark);margin-bottom:3px}
+.student input{font:inherit;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.student .f-name{flex:1 1 280px;min-width:220px}
+.student .f-name input{width:100%}
+.student .f-date{flex:0 0 190px}
+.student .f-date input{width:100%}
+.print-value{display:none}
+.field-error{outline:3px solid var(--bad);border-color:var(--bad)!important}
+
+/* ===== Secciones ===== */
+.tab{display:inline-block;background:var(--teal);color:#fff;font-weight:700;padding:6px 26px;margin:20px 0 10px;border-radius:6px 6px 0 0;min-width:240px;text-align:center}
+.tab+.rule{height:3px;background:var(--teal);margin:-10px 0 12px;border-radius:0 3px 3px 0}
+p.lead{margin:6px 0}
+.step{margin:16px 0 4px;font-size:1.02rem}
+.step .n{color:var(--accent);font-weight:700;margin-right:4px}
+.bullet{display:flex;gap:10px;margin:6px 0}
+.bullet .arrow{color:var(--teal);flex:0 0 auto;font-size:1.1rem;line-height:1.5}
+.bullet b{color:var(--teal-dark)}
+.note{margin:10px 0}
+
+/* ===== Ejercicios ===== */
+.exercise{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 18px 16px;margin:12px 0 18px;box-shadow:0 2px 8px rgba(30,60,80,.06)}
+.exercise h3{margin:0 0 4px;font-size:1.05rem;color:var(--teal-dark)}
+.exercise .body{display:flex;justify-content:center;margin:10px 0 6px}
+table.ops{border-collapse:separate;border-spacing:5px 6px;min-width:min(100%,380px)}
+table.ops th{background:var(--teal-soft);color:var(--teal-dark);font-size:.9rem;letter-spacing:.5px;padding:5px 10px;border:1px solid var(--line);text-align:center}
+table.ops td{padding:0;vertical-align:middle}
+td.op{border:1px solid var(--line);background:#fafcfd;text-align:right;padding:6px 14px;font-family:Consolas,"Courier New",monospace;font-size:1.05rem;white-space:nowrap}
+td.res{min-width:170px}
+td.res input{width:100%;font:inherit;font-family:Consolas,"Courier New",monospace;padding:7px 10px;border:1.5px solid #9fb0b8;border-radius:8px;background:#fff;color:var(--ink)}
+td.res input:focus,.student input:focus{outline:3px solid #7fd0df;border-color:var(--teal)}
+td.fb{padding-left:8px;font-weight:700;font-size:.92rem;white-space:nowrap;min-width:110px}
+tr.ok td.fb{color:var(--ok)} tr.bad td.fb{color:var(--bad)}
+tr.ok td.res input{background:var(--ok-bg);border-color:var(--ok)}
+tr.bad td.res input{background:var(--bad-bg);border-color:var(--bad)}
+tr.missing td.res input{border-color:var(--bad);outline:3px solid #f3b6b6}
+.ex-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
+.msg{flex:1 1 220px;font-size:.92rem;font-weight:700}
+.msg.err{color:var(--bad)}
+.result{display:none;margin-top:10px;border:1.5px solid var(--teal);background:var(--teal-soft);border-radius:12px;padding:10px 14px}
+.result.show{display:block}
+.result .score{font-size:1.5rem;font-weight:800;color:var(--teal-dark)}
+.result .stats{display:flex;gap:16px;flex-wrap:wrap;font-weight:700}
+
+/* ===== Botones ===== */
+button{font:inherit;font-weight:700;border-radius:12px;border:2px solid var(--teal);padding:9px 20px;cursor:pointer;background:var(--teal);color:#fff;transition:transform .08s,background .15s}
+button:hover:not(:disabled){background:var(--teal-dark);border-color:var(--teal-dark)}
+button:active:not(:disabled){transform:translateY(1px)}
+button:focus-visible{outline:3px solid #7fd0df;outline-offset:2px}
+button.secondary{background:#fff;color:var(--teal-dark)}
+button.secondary:hover:not(:disabled){background:var(--teal-soft);color:var(--teal-dark)}
+button:disabled{opacity:.55;cursor:not-allowed}
+
+/* ===== Barra inferior (imprimir) y resumen final ===== */
+.dock{position:fixed;right:16px;bottom:14px;z-index:5;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(30,60,80,.18);max-width:calc(100% - 32px)}
+.dock .msg{max-width:300px}
+.summary{display:none;background:var(--card);border:2px solid var(--teal);border-radius:14px;padding:14px 18px;margin:14px 0}
+.summary.show{display:block}
+.summary h2{margin:0 0 6px;font-size:1.15rem;color:var(--teal-dark)}
+.summary table{border-collapse:collapse;width:100%;margin-top:6px}
+.summary th,.summary td{border:1px solid var(--line);padding:5px 8px;text-align:center}
+.summary th{background:var(--teal-soft)}
+.final{font-size:1.4rem;font-weight:800;color:var(--teal-dark);margin-top:8px}
+.print-head{display:none}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .tab{min-width:0;width:100%}
+  td.fb{min-width:0;white-space:normal;font-size:.8rem}
+  td.res{min-width:110px}
+  .dock{left:10px;right:10px;justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ===== Impresión / PDF ===== */
+@media print{
+  @page{size:Letter;margin:14mm}
+  body{background:#fff;font-size:12pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .wrap{padding:0;max-width:none}
+  .dock,.ex-actions button,.msg,.no-print{display:none!important}
+  .student input,td.res input{display:none!important}
+  .print-value{display:inline-block;font-weight:700;border-bottom:1px solid #666;min-width:90px;padding:0 4px}
+  .exercise td.res .print-value{display:block;border:1px solid #888;border-radius:6px;padding:5px 10px;min-height:2em;font-family:Consolas,"Courier New",monospace}
+  .hero{box-shadow:none}
+  .exercise,.summary,.bullet,.step,table.ops tr,.result{break-inside:avoid;page-break-inside:avoid}
+  .exercise{box-shadow:none}
+  .result{display:block}
+  .result:not(.show){display:none}
+  .summary:not(.show){display:none}
+  tr.ok td.fb,tr.bad td.fb{display:table-cell}
+  .tab,.bullet,.step{break-after:avoid;page-break-after:avoid}
+  body{font-size:10.5pt;line-height:1.4}
+  .hero{padding:10px 18px;margin-bottom:8px}
+  .tab{margin:12px 0 8px}
+  .exercise{padding:8px 12px 10px;margin:6px 0 12px}
+  table.ops{border-spacing:4px 3px}
+  td.op{padding:3px 12px}
+  .exercise .body{margin:4px 0}
+  .exercise td.res .print-value{padding:2px 8px;min-height:1.6em}
+  .result{padding:6px 12px;margin-top:6px}
+  .result .score{font-size:13pt}
+  .student{border:1px solid #999}
+}
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+
+  <header class="hero"><h1>Resolución de algoritmos matemáticos</h1></header>
+
+  <!-- Datos del alumno (arriba a la izquierda) -->
+  <section class="student" aria-label="Datos del alumno">
+    <div class="f-name">
+      <label for="alumno">Nombre del alumno</label>
+      <input type="text" id="alumno" autocomplete="name" placeholder="Escribe tu nombre completo">
+      <span class="print-value" id="pv-alumno"></span>
+    </div>
+    <div class="f-date">
+      <label for="fecha">Fecha</label>
+      <input type="date" id="fecha">
+      <span class="print-value" id="pv-fecha"></span>
+    </div>
+  </section>
+
+  <div class="tab">Propósito de la actividad</div><div class="rule"></div>
+  <p class="lead">Que apliques tu pensamiento matemático y los conocimientos adquiridos de las herramientas de Excel para la resolución de algoritmos.</p>
+
+  <div class="tab">Paso a paso</div><div class="rule"></div>
+
+  <p class="step"><span class="n">1.</span>Inicia una sesión de Excel y haz lo siguiente:</p>
+
+  <div class="bullet"><span class="arrow" aria-hidden="true">➲</span>
+    <div>Cambia el nombre de la <b>Hoja1</b> a <b>Ejercicio_1</b> y obtén mediante el uso de fórmulas, los resultados de las operaciones que se indican enseguida. Anota a la derecha de la tabla los resultados obtenidos en Excel (en formato de fracción) y al terminar pulsa en el botón <b>Calificar</b>.</div>
+  </div>
+  <section class="exercise" id="ex1" data-ex="0" aria-label="Ejercicio 1"></section>
+
+  <div class="bullet"><span class="arrow" aria-hidden="true">➲</span>
+    <div>Ahora agrega una hoja y cambia de nombre de <b>Hoja2</b> por <b>Ejercicio_2</b>, en ella convierte los siguientes números decimales a fracción utilizando la Categoría <b>Fracción</b> de la ficha <b>Número</b>, en el cuadro de diálogo <b>Formato de Celdas</b>. Anota a la derecha de la tabla los resultados obtenidos en Excel y al terminar pulsa en el botón <b>Calificar</b>.</div>
+  </div>
+  <section class="exercise" id="ex2" data-ex="1" aria-label="Ejercicio 2"></section>
+
+  <div class="bullet"><span class="arrow" aria-hidden="true">➲</span>
+    <div>Guarda el libro de cálculo con el nombre <b>Aplicaciones.xls</b>.</div>
+  </div>
+
+  <p class="step"><span class="n">2.</span>Continua con el libro <b>Aplicaciones.xls</b> abierto, agrega una hoja y cambia de nombre de <b>Hoja3</b> como <b>Ejercicio_3</b> y convierte los siguientes números a notación científica utilizando la opción o categoría <b>Científica</b> de la ficha <b>Número</b> en el cuadro de diálogo <b>Formato de Celdas</b>.</p>
+  <div class="bullet"><span class="arrow" aria-hidden="true">➲</span>
+    <div>Con los resultados obtenidos en la hoja de cálculo, completa la tabla siguiente y al finalizar pulsa en el botón <b>Calificar</b>.</div>
+  </div>
+  <section class="exercise" id="ex3" data-ex="2" aria-label="Ejercicio 3"></section>
+
+  <div class="bullet"><span class="arrow" aria-hidden="true">➲</span>
+    <div>Las nuevas hojas que se insertan en un libro de cálculo, quedan a la izquierda de la hoja activa o seleccionada. Para moverla, simplemente arrástrala hacia la derecha con el botón primario del ratón.</div>
+  </div>
+
+  <p class="step"><span class="n">3.</span>Ahora cambia el nombre de <b>Hoja4</b> por <b>Ejercicio_4</b>. Si no existe una cuarta hoja en tu libro de cálculo, inserta una nueva.</p>
+  <div class="bullet"><span class="arrow" aria-hidden="true">➲</span>
+    <div>En la hoja <b>Ejercicio_4</b>, realiza las siguientes operaciones con fracciones. Anota en la tabla siguiente los resultados obtenidos en fracciones y luego pulsa en el botón <b>Calificar</b>.</div>
+  </div>
+  <section class="exercise" id="ex4" data-ex="3" aria-label="Ejercicio 4"></section>
+
+  <div class="bullet"><span class="arrow" aria-hidden="true">➲</span>
+    <div>No olvides guardar los cambios realizados con el comando <b>Guardar</b>.</div>
+  </div>
+
+  <p class="step"><span class="n">4.</span>Imprime esta actividad y entrégala a tu profesor junto con el archivo <b>Aplicaciones.xls</b>.</p>
+
+  <!-- Resumen global (aparece cuando los 4 ejercicios están calificados) -->
+  <section class="summary" id="summary" aria-live="polite">
+    <h2>Resumen de resultados</h2>
+    <table>
+      <thead><tr><th>Ejercicio</th><th>Aciertos</th><th>Errores</th><th>Total</th><th>Calificación</th></tr></thead>
+      <tbody id="summary-body"></tbody>
+    </table>
+    <div class="final" id="final-score"></div>
+  </section>
+
+</main>
+
+<!-- Botón de impresión (abajo a la derecha). Cada ejercicio tiene su propio botón Calificar. -->
+<div class="dock no-print">
+  <span class="msg err" id="print-msg" role="alert"></span>
+  <button type="button" id="btn-print">Imprimir / Guardar como PDF</button>
+</div>
+
+<script>
+"use strict";
+/* =====================================================================
+   DATOS DE LA ACTIVIDAD
+   Recuperados del SWF original (hd2_B4_Act6.swf):
+   - Operaciones: textos del clip "CUESTIONARIO".
+   - Claves: comparaciones (Equals2) del ActionScript de los botones
+     Calificar de cada ejercicio. Cada acierto valía 10/6 puntos.
+   El orden de las operaciones es el original (operaciones ordenadas,
+   no hay opciones de respuesta que mezclar).
+   ===================================================================== */
+const EJERCICIOS = [
+  { titulo: "Ejercicio 1", hoja: "Ejercicio_1", items: [
+    { op: "3^2",          clave: "9" },
+    { op: "(2*5)^3",      clave: "1000" },
+    { op: "5*4",          clave: "20" },
+    { op: "(2*6)-(2+5)",  clave: "5" },
+    { op: "48-13",        clave: "35" },
+    { op: ".05^4",        clave: "0.00000625" } ]},
+  { titulo: "Ejercicio 2", hoja: "Ejercicio_2", items: [
+    { op: "0.5",  clave: "1/2" },
+    { op: "0.25", clave: "1/4" },
+    { op: "0.3",  clave: "2/7" },
+    { op: "0.8",  clave: "4/5" },
+    { op: "0.6",  clave: "3/5" },
+    { op: "0.45", clave: "4/9" } ]},
+  { titulo: "Ejercicio 3", hoja: "Ejercicio_3", items: [
+    { op: "5632145",     clave: "5.63E+06" },
+    { op: "7851246",     clave: "7.85E+06" },
+    { op: "125",         clave: "1.25E+02" },
+    { op: "245.9687547", clave: "2.46E+02" },
+    { op: "124863897",   clave: "1.25E+08" },
+    { op: "1456879",     clave: "1.46E+06" } ]},
+  { titulo: "Ejercicio 4", hoja: "Ejercicio_4", items: [
+    { op: "1/2 + 3/4",    clave: "1 1/4" },
+    { op: "5/8 + 6/9",    clave: "1 2/7" },
+    { op: "21/2 + 5/8",   clave: "11 1/8" },
+    { op: "12/7 + 8/7",   clave: "2 6/7" },
+    { op: "5/2 * 20/8",   clave: "6 1/4" },
+    { op: "1/2 * 2/4",    clave: "1/4" } ]}
+];
+
+/* Estado por ejercicio: evita recalificar o acumular puntos con clics repetidos */
+const estado = EJERCICIOS.map(() => ({ calificado: false, aciertos: 0, errores: 0, total: 0, nota: 0 }));
+
+const $ = (s, r = document) => r.querySelector(s);
+const fmtNota = n => (Math.round(n * 100) / 100).toString();
+
+/* Normaliza una respuesta para compararla: espacios, mayúsculas y coma decimal */
+function normalizar(t) {
+  return String(t).trim().replace(/\s+/g, " ").replace(/,/g, ".").toUpperCase();
+}
+
+/* ---------- Construcción de los ejercicios ---------- */
+function construirEjercicio(idx) {
+  const ex = EJERCICIOS[idx];
+  const cont = document.getElementById("ex" + (idx + 1));
+  let filas = "";
+  ex.items.forEach((it, i) => {
+    const id = `e${idx}_r${i}`;
+    filas += `<tr data-i="${i}">
+      <td class="op" id="${id}_op">${it.op}</td>
+      <td class="res">
+        <input type="text" id="${id}" inputmode="text" autocomplete="off" spellcheck="false"
+               aria-labelledby="${id}_op" aria-describedby="${id}_fb">
+        <span class="print-value" id="${id}_pv"></span>
+      </td>
+      <td class="fb" id="${id}_fb" aria-live="polite"></td>
+    </tr>`;
+  });
+  cont.innerHTML = `
+    <h3>${ex.titulo}</h3>
+    <div class="body">
+      <table class="ops">
+        <caption class="no-print" style="caption-side:top;text-align:left;font-size:.85rem;color:var(--muted);padding-bottom:2px">Anota el resultado de cada operación</caption>
+        <thead><tr><th scope="col">Operaciones</th><th scope="col">Resultados</th><th scope="col"><span class="no-print">&nbsp;</span></th></tr></thead>
+        <tbody>${filas}</tbody>
+      </table>
+    </div>
+    <div class="ex-actions">
+      <span class="msg err" id="msg${idx}" role="alert"></span>
+      <button type="button" class="secondary" id="retry${idx}" hidden>Volver a intentar</button>
+      <button type="button" id="calif${idx}" aria-label="Calificar ${ex.titulo}">Calificar</button>
+    </div>
+    <div class="result" id="res${idx}" aria-live="polite"></div>`;
+  $("#calif" + idx).addEventListener("click", () => calificar(idx));
+  $("#retry" + idx).addEventListener("click", () => reintentar(idx));
+}
+
+/* ---------- Validaciones previas ---------- */
+function nombreValido() {
+  const inp = $("#alumno");
+  const ok = inp.value.trim().length >= 3;
+  inp.classList.toggle("field-error", !ok);
+  return ok;
+}
+
+/* ---------- Calificar un ejercicio ---------- */
+function calificar(idx) {
+  const ex = EJERCICIOS[idx], st = estado[idx], msg = $("#msg" + idx);
+  if (st.calificado) return;                       // clics repetidos no alteran el resultado
+  msg.textContent = "";
+  const faltan = [];
+  ex.items.forEach((it, i) => {
+    const vacio = $(`#e${idx}_r${i}`).value.trim() === "";
+    $(`#e${idx}_r${i}`).closest("tr").classList.toggle("missing", vacio);
+    if (vacio) faltan.push(i + 1);
+  });
+  if (!nombreValido()) {
+    msg.textContent = "Escribe tu nombre completo en «Nombre del alumno» antes de calificar.";
+    $("#alumno").focus();
+    return;
+  }
+  if (faltan.length) {
+    msg.textContent = "Faltan respuestas en " + (faltan.length === 1 ? "la operación " : "las operaciones ") + faltan.join(", ") + ". Contesta todas para calificar.";
+    $(`#e${idx}_r${faltan[0] - 1}`).focus();
+    return;
+  }
+  let aciertos = 0;
+  ex.items.forEach((it, i) => {
+    const inp = $(`#e${idx}_r${i}`), fila = inp.closest("tr"), fb = $(`#e${idx}_r${i}_fb`);
+    const bien = normalizar(inp.value) === normalizar(it.clave);
+    if (bien) aciertos++;
+    fila.classList.remove("ok", "bad", "missing");
+    fila.classList.add(bien ? "ok" : "bad");
+    // Se indica acierto/error con texto e icono; no se revela la respuesta correcta
+    fb.textContent = bien ? "✔ Correcta" : "✘ Incorrecta";
+    inp.readOnly = true;
+    $(`#e${idx}_r${i}_pv`).textContent = inp.value.trim();
+  });
+  const total = ex.items.length;
+  Object.assign(st, { calificado: true, aciertos, errores: total - aciertos, total, nota: (aciertos / total) * 10 });
+  $("#calif" + idx).disabled = true;
+  $("#retry" + idx).hidden = false;
+  const r = $("#res" + idx);
+  r.innerHTML = `<div class="score">Calificación: ${fmtNota(st.nota)} / 10</div>
+    <div class="stats"><span>Aciertos: ${st.aciertos}</span><span>Errores: ${st.errores}</span><span>Total de preguntas: ${st.total}</span></div>`;
+  r.classList.add("show");
+  actualizarResumen();
+}
+
+/* ---------- Volver a intentar un ejercicio ---------- */
+function reintentar(idx) {
+  const ex = EJERCICIOS[idx];
+  ex.items.forEach((it, i) => {
+    const inp = $(`#e${idx}_r${i}`);
+    inp.value = ""; inp.readOnly = false;
+    inp.closest("tr").classList.remove("ok", "bad", "missing");
+    $(`#e${idx}_r${i}_fb`).textContent = "";
+    $(`#e${idx}_r${i}_pv`).textContent = "";
+  });
+  Object.assign(estado[idx], { calificado: false, aciertos: 0, errores: 0, total: 0, nota: 0 });
+  $("#calif" + idx).disabled = false;
+  $("#retry" + idx).hidden = true;
+  const r = $("#res" + idx); r.classList.remove("show"); r.innerHTML = "";
+  $("#msg" + idx).textContent = "";
+  actualizarResumen();
+  $(`#e${idx}_r0`).focus();
+}
+
+/* ---------- Resumen global (se muestra al calificar los 4 ejercicios) ---------- */
+function actualizarResumen() {
+  const todos = estado.every(s => s.calificado);
+  const box = $("#summary");
+  box.classList.toggle("show", todos);
+  if (!todos) { $("#summary-body").innerHTML = ""; $("#final-score").textContent = ""; return; }
+  let a = 0, e = 0, t = 0, suma = 0, filas = "";
+  estado.forEach((s, i) => {
+    a += s.aciertos; e += s.errores; t += s.total; suma += s.nota;
+    filas += `<tr><td>${EJERCICIOS[i].titulo}</td><td>${s.aciertos}</td><td>${s.errores}</td><td>${s.total}</td><td>${fmtNota(s.nota)}</td></tr>`;
+  });
+  $("#summary-body").innerHTML = filas + `<tr><th>Total</th><th>${a}</th><th>${e}</th><th>${t}</th><th>—</th></tr>`;
+  $("#final-score").textContent = `Calificación final: ${fmtNota(suma / estado.length)} / 10  (aciertos ${a}, errores ${e}, total de preguntas ${t})`;
+}
+
+/* ---------- Fecha y valores imprimibles de los datos del alumno ---------- */
+function fechaHoy() {
+  const d = new Date(), p = n => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+function fechaLegible(v) {
+  if (!v) return "";
+  const [y, m, d] = v.split("-");
+  return `${d}/${m}/${y}`;
+}
+function sincronizarValoresImpresion() {
+  $("#pv-alumno").textContent = $("#alumno").value.trim();
+  $("#pv-fecha").textContent = fechaLegible($("#fecha").value);
+  EJERCICIOS.forEach((ex, idx) => ex.items.forEach((_, i) => {
+    $(`#e${idx}_r${i}_pv`).textContent = $(`#e${idx}_r${i}`).value.trim();
+  }));
+}
+
+/* ---------- Imprimir / Guardar como PDF ---------- */
+function imprimir() {
+  const msg = $("#print-msg");
+  msg.textContent = "";
+  const pendientes = estado.map((s, i) => s.calificado ? null : i + 1).filter(Boolean);
+  if (!nombreValido()) {
+    msg.textContent = "Escribe tu nombre completo antes de imprimir.";
+    $("#alumno").focus();
+    return;
+  }
+  if (pendientes.length) {
+    msg.textContent = "Contesta y califica " + (pendientes.length === 1 ? "el ejercicio " : "los ejercicios ") + pendientes.join(", ") + " antes de imprimir, para que el PDF incluya la calificación.";
+    return;
+  }
+  sincronizarValoresImpresion();
+  window.print();
+}
+
+/* ---------- Inicio ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  EJERCICIOS.forEach((_, i) => construirEjercicio(i));
+  $("#fecha").value = fechaHoy();
+  $("#alumno").addEventListener("input", () => { nombreValido(); });
+  $("#btn-print").addEventListener("click", imprimir);
+  window.addEventListener("beforeprint", sincronizarValoresImpresion);
+});
+</script>
+</body>
+</html>
